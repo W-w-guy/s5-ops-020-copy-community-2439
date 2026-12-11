@@ -111,6 +111,22 @@ def main():
     fee = check.check_fee_verbatim(outs, samples)
     chk("AC2", "V14", "fee_text 在三档里逐字原样引用（AI 不做金额计算）", fee == [], "未原样引用=%s" % (fee or "无"))
 
+
+    # ---- 交付纪律：被校验和覆盖的文本文件必须纯 LF ----
+    # Ubuntu clone 与 Windows 工作区若换行不一致，sha256sum -c 会报 FAILED，
+    # 而 Windows 侧自己是绿的、看不见。这条把差异变成断言。
+    cr = []
+    for root, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".pytest_cache", ".git", "dist", "report")]
+        for f in files:
+            if f.endswith((".png", ".zip", ".xlsx")):
+                continue
+            fp = os.path.join(root, f)
+            if b"\r\n" in open(fp, "rb").read():
+                cr.append(os.path.relpath(fp, ROOT).replace(os.sep, "/"))
+    chk("环境", "V15", "被校验和覆盖的文本文件全部纯 LF（无 CRLF）", cr == [],
+        "含 CR 的文件=%s" % (cr or "无"))
+
     n = len(OUT); okn = OUT.count(True)
     print("\nSUMMARY %d/%d PASS" % (okn, n))
     return 1 if okn != n else 0
