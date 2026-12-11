@@ -1,0 +1,58 @@
+=== Ubuntu verification log ===
+OS: Ubuntu 24.04.5 LTS
+Python: Python 3.12.3
+Commit: 404a8f731aa58f3a92f17ccbaff2508cd6328433
+sha256sum -c: OK 22 / FAIL 0
+
+--- 1) tools/render.py ---
+RENDER S1 tiers={'short': 54, 'medium': 85, 'long': 139} reminders={'T-3': 46, 'T-1': 49, 'T-0': 41, 'T+1': 28} link_len=33
+RENDER S2 tiers={'short': 50, 'medium': 77, 'long': 131} reminders={'T-3': 49, 'T-1': 52, 'T-0': 44, 'T+1': 30} link_len=33
+RENDER S3 tiers={'short': 48, 'medium': 67, 'long': 121} reminders={'T-3': 47, 'T-1': 50, 'T-0': 42, 'T+1': 29} link_len=33
+
+--- 2) pytest ---
+tests/test_copy.py::test_quota_violation_is_caught PASSED                [ 88%]
+tests/test_copy.py::test_output_level_is_l2 PASSED                       [ 94%]
+tests/test_copy.py::test_outputs_reproducible_from_render PASSED         [100%]
+
+============================== 18 passed in 0.24s ==============================
+
+--- 3) tools/verify.py ---
+[PASS] [环境] V00 模板通过加载器校验（变量声明齐全、正文无未声明变量） 变量=['activity_name', 'start_time', 'location', 'signup_link', 'fee_text', 'seats_left'] 错误=无
+[PASS] [环境] V00b templates.yaml 的三档上限与提醒上限被读到 tiers={'short': 60, 'medium': 150, 'long': 300} reminders=80
+[PASS] [AC1] V01 加载器输出变量清单且必需的六个变量都在 vlist=['activity_name', 'start_time', 'location', 'signup_link', 'fee_text', 'seats_left']（须 6 个）
+[PASS] [AC1] V02 反向对照：删掉一个变量声明后同一加载器必须报错 ok=False 错误=缺必需变量：['seats_left']；正文用了未声明的变量：['seats_left']
+[PASS] [AC1] V03 第二条路径：正文引用未声明变量（fee_txt）时加载器必须报错 ok=False 错误=正文用了未声明的变量：['fee_txt']
+[PASS] [AC2] V04 3 组样例三档文案字数均不超过各自上限（60/150/300） 实测=[('S1', 'short', 54, 60), ('S1', 'medium', 85, 150), ('S1', 'long', 139, 300), ('S2', 'short', 50, 60), ('S2', 'medium', 77, 150), ('S2', 'long', 131, 300), ('S3', 'short', 48, 60), ('S3', 'medium', 67, 150), ('S3', 'long', 121, 300)]
+[PASS] [AC2] V05 含链接口径一并给出（不作为判据，只为可核对） 含链接=[('S1', 'short', 87), ('S1', 'medium', 118), ('S1', 'long', 172), ('S2', 'short', 83), ('S2', 'medium', 110), ('S2', 'long', 164), ('S3', 'short', 81), ('S3', 'medium', 100), ('S3', 'long', 154)]
+[PASS] [AC2] V06 边界两侧对照：恰好 60/150/300 通过、61/151/301 超限 边界=[('short', 60, '60通过', '61超限'), ('medium', 150, '60通过', '61超限'), ('long', 300, '60通过', '61超限')]
+[PASS] [AC3] V07 样例输出全文不含 @所有人 扫描 21 段、命中=无
+[PASS] [AC3] V08 反证：构造含 @所有人 的文本必须被同一检查器命中 构造文本命中=['@所有人']
+[PASS] [AC3] V09 边界：全角 ＠所有人 不误判（判据是字面精确匹配，不是模糊近似） 全角文本命中=[]
+[PASS] [AC4] V10 剩余名额为空或 0 的样例不含仅剩/最后类名额表述 违规=无（逐句核对 21 行）
+[PASS] [AC4] V11 边界：S2（空）与 S3（0）两组都覆盖到，S1（8）组允许提名额 禁名额组=['S2', 'S3'] S1含名额=True
+[PASS] [AC4] V12 反证：名额为空却出现「仅剩」时必须被判违规 构造样例违规=[('S1', 'short', ['仅剩'])]
+[PASS] [AC1] V13 三档之间时间、地点、报名入口三项逐字一致 不一致=无（3 项 × 9 段全一致）
+[PASS] [AC2] V14 fee_text 在三档里逐字原样引用（AI 不做金额计算） 未原样引用=无
+[PASS] [环境] V15 被校验和覆盖的文本文件全部纯 LF（无 CRLF） 含 CR 的文件=无
+
+SUMMARY 17/17 PASS
+
+--- 4) tools/mutate.py ---
+[CAUGHT] M1 名额表述函数被改名，调用处 NameError -> 测试正确地变红了（1 条失败）
+[CAUGHT] M2 名额表述无条件输出（空名额也写「名额 0 位」） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M3 short 上限从 60 改成 40（应有三档超限） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M4 提醒序列缺 T-3 键 -> 测试正确地变红了（1 条失败）
+[CAUGHT] M5 禁用词检查恒返回空（@所有人 不再被拦） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M6 名额表述违规恒不报（AC4 失效） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M7 加载器不再校验必需变量（AC1 失效） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M8 加载器恒返回通过 -> 测试正确地变红了（1 条失败）
+
+MUTATION SUMMARY: CAUGHT 8 / MISSED 0 / INVALID 0（共 8）
+
+--- 5) build_quota_table.py ---
+WROTE docs/quota_check.md rows=21 violations=0
+
+--- 6) pii_scan.py ---
+SKIP tools/packcfg.py（含扫描器自身正则或纯哈希清单）
+SKIP tools/pii_scan.py（含扫描器自身正则或纯哈希清单）
+PII scanned=18 skipped=5 hits=0
