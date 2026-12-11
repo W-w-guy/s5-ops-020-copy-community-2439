@@ -1,8 +1,8 @@
 === Ubuntu verification log ===
 OS: Ubuntu 24.04.5 LTS
 Python: Python 3.12.3
-Commit: 404a8f731aa58f3a92f17ccbaff2508cd6328433
-sha256sum -c: OK 22 / FAIL 0
+Commit: 928b3f6cb7763bf2d2a9cd2e98c7266492189a58
+sha256sum -c: OK 24 / FAIL 0
 
 --- 1) tools/render.py ---
 RENDER S1 tiers={'short': 54, 'medium': 85, 'long': 139} reminders={'T-3': 46, 'T-1': 49, 'T-0': 41, 'T+1': 28} link_len=33
@@ -10,7 +10,6 @@ RENDER S2 tiers={'short': 50, 'medium': 77, 'long': 131} reminders={'T-3': 49, '
 RENDER S3 tiers={'short': 48, 'medium': 67, 'long': 121} reminders={'T-3': 47, 'T-1': 50, 'T-0': 42, 'T+1': 29} link_len=33
 
 --- 2) pytest ---
-tests/test_copy.py::test_quota_violation_is_caught PASSED                [ 88%]
 tests/test_copy.py::test_output_level_is_l2 PASSED                       [ 94%]
 tests/test_copy.py::test_outputs_reproducible_from_render PASSED         [100%]
 
@@ -25,7 +24,7 @@ tests/test_copy.py::test_outputs_reproducible_from_render PASSED         [100%]
 [PASS] [AC2] V04 3 组样例三档文案字数均不超过各自上限（60/150/300） 实测=[('S1', 'short', 54, 60), ('S1', 'medium', 85, 150), ('S1', 'long', 139, 300), ('S2', 'short', 50, 60), ('S2', 'medium', 77, 150), ('S2', 'long', 131, 300), ('S3', 'short', 48, 60), ('S3', 'medium', 67, 150), ('S3', 'long', 121, 300)]
 [PASS] [AC2] V05 含链接口径一并给出（不作为判据，只为可核对） 含链接=[('S1', 'short', 87), ('S1', 'medium', 118), ('S1', 'long', 172), ('S2', 'short', 83), ('S2', 'medium', 110), ('S2', 'long', 164), ('S3', 'short', 81), ('S3', 'medium', 100), ('S3', 'long', 154)]
 [PASS] [AC2] V06 边界两侧对照：恰好 60/150/300 通过、61/151/301 超限 边界=[('short', 60, '60通过', '61超限'), ('medium', 150, '60通过', '61超限'), ('long', 300, '60通过', '61超限')]
-[PASS] [AC3] V07 样例输出全文不含 @所有人 扫描 21 段、命中=无
+[PASS] [AC3] V07 样例输出全文不含 @所有人（21 段逐条扫描） 逐条=S1:short=0 S1:medium=0 S1:long=0 S1:T-3=0 S1:T-1=0 S1:T-0=0 S1:T+1=0 S2:short=0 S2:medium=0 S2:long=0 S2:T-3=0 S2:T-1=0 S2:T-0=0 S2:T+1=0 S3:short=0 S3:medium=0 S3:long=0 S3:T-3=0 S3:T-1=0 S3:T-0=0 S3:T+1=0 命中段=无
 [PASS] [AC3] V08 反证：构造含 @所有人 的文本必须被同一检查器命中 构造文本命中=['@所有人']
 [PASS] [AC3] V09 边界：全角 ＠所有人 不误判（判据是字面精确匹配，不是模糊近似） 全角文本命中=[]
 [PASS] [AC4] V10 剩余名额为空或 0 的样例不含仅剩/最后类名额表述 违规=无（逐句核对 21 行）
@@ -49,10 +48,23 @@ SUMMARY 17/17 PASS
 
 MUTATION SUMMARY: CAUGHT 8 / MISSED 0 / INVALID 0（共 8）
 
---- 5) build_quota_table.py ---
+--- 5) tools/inject.py ---
+[CAUGHT] I01 AC2 上限被改宽（short 60→200），字数断言必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V00b templates.yaml 的三档上限与提醒上限被读到 tiers={'short': 200, 'me）
+[CAUGHT] I02 禁用词表里删掉 @所有人，AC3 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC3] V08 反证：构造含 @所有人 的文本必须被同一检查器命中 构造文本命中=[]）
+[CAUGHT] I03 名额词表被清空，AC4 反证必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC4] V12 反证：名额为空却出现「仅剩」时必须被判违规 构造样例违规=[]）
+[CAUGHT] I04 模板 front-matter 删掉 seats_left 声明，AC1 必须变红 -> verify 正确地变红了（2 条 FAIL：[FAIL] [环境] V00 模板通过加载器校验（变量声明齐全、正文无未声明变量） 变量=['activity_name', 'start）
+[CAUGHT] I05 产物里塞进 @所有人（直接改 outputs.json），AC3 必须变红 -> verify 正确地变红了（2 条 FAIL：[FAIL] [AC2] V04 3 组样例三档文案字数均不超过各自上限（60/150/300） 实测=[('S1', 'short', 6）
+[CAUGHT] I06 产物名额为空却写出「仅剩 8 席」，AC4 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC4] V10 剩余名额为空或 0 的样例不含仅剩/最后类名额表述 违规=[('S2', 'short', ['仅剩'])）
+[CAUGHT] I07 ★ 字节级：samples.json 改成 CRLF，LF 断言 V15 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V15 被校验和覆盖的文本文件全部纯 LF（无 CRLF） 含 CR 的文件=['data/samples.json）
+[CAUGHT] I08 ★ 字节级：spec.json 改成 CRLF，LF 断言 V15 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V15 被校验和覆盖的文本文件全部纯 LF（无 CRLF） 含 CR 的文件=['spec.json']）
+
+交付树只读校验：通过（注入前后逐文件 sha256 完全相同）
+INJECT SUMMARY: 抓到 8/8，未抓 0，失效 0
+
+--- 6) build_quota_table.py ---
 WROTE docs/quota_check.md rows=21 violations=0
 
---- 6) pii_scan.py ---
+--- 7) pii_scan.py ---
 SKIP tools/packcfg.py（含扫描器自身正则或纯哈希清单）
 SKIP tools/pii_scan.py（含扫描器自身正则或纯哈希清单）
-PII scanned=18 skipped=5 hits=0
+PII scanned=20 skipped=5 hits=0
