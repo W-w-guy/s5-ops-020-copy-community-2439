@@ -1,0 +1,11 @@
+[CAUGHT] I01 AC2 上限被改宽（short 60→200），字数断言必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V00b templates.yaml 的三档上限与提醒上限被读到 tiers={'short': 200, 'me）
+[CAUGHT] I02 禁用词表里删掉 @所有人，AC3 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC3] V08 反证：构造含 @所有人 的文本必须被同一检查器命中 构造文本命中=[]）
+[CAUGHT] I03 名额词表被清空，AC4 反证必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC4] V12 反证：名额为空却出现「仅剩」时必须被判违规 构造样例违规=[]）
+[CAUGHT] I04 模板 front-matter 删掉 seats_left 声明，AC1 必须变红 -> verify 正确地变红了（2 条 FAIL：[FAIL] [环境] V00 模板通过加载器校验（变量声明齐全、正文无未声明变量） 变量=['activity_name', 'start）
+[CAUGHT] I05 产物里塞进 @所有人（直接改 outputs.json），AC3 必须变红 -> verify 正确地变红了（2 条 FAIL：[FAIL] [AC2] V04 3 组样例三档文案字数均不超过各自上限（60/150/300） 实测=[('S1', 'short', 6）
+[CAUGHT] I06 产物名额为空却写出「仅剩 8 席」，AC4 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [AC4] V10 剩余名额为空或 0 的样例不含仅剩/最后类名额表述 违规=[('S2', 'short', ['仅剩'])）
+[CAUGHT] I07 ★ 字节级：samples.json 改成 CRLF，LF 断言 V15 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V15 被校验和覆盖的文本文件全部纯 LF（无 CRLF） 含 CR 的文件=['data/samples.json）
+[CAUGHT] I08 ★ 字节级：spec.json 改成 CRLF，LF 断言 V15 必须变红 -> verify 正确地变红了（1 条 FAIL：[FAIL] [环境] V15 被校验和覆盖的文本文件全部纯 LF（无 CRLF） 含 CR 的文件=['spec.json']）
+
+交付树只读校验：通过（注入前后逐文件 sha256 完全相同）
+INJECT SUMMARY: 抓到 8/8，未抓 0，失效 0

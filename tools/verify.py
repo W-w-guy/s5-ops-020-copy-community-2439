@@ -75,10 +75,18 @@ def main():
         "边界=%s" % [(t, l, "60通过" if a else "错", "61超限" if b else "错") for t, l, a, b in edge])
 
     # ---- AC3：不得出现 @所有人 ----
-    txt = check.all_text(outs)
-    hits = check.find_banned(txt)
-    chk("AC3", "V07", "样例输出全文不含 @所有人", hits == [],
-        "扫描 %d 段、命中=%s" % (len(check.all_text(outs).split(chr(10))), hits or "无"))
+    # 逐条扫描：每段单独判一次，并逐个报出该段的命中数 ——
+    # 汇总只写「命中=0」看不出到底扫了几个对象，也分不清「全扫了」与「只扫了一段」。
+    segs = []
+    for o in outs:
+        for tier, s in o["tiers"].items():
+            segs.append(("%s:%s" % (o["sample_id"], tier), s))
+        for k, v in o["reminders"].items():
+            segs.append(("%s:%s" % (o["sample_id"], k), v["text"]))
+    per = [(name, len(check.find_banned(s))) for name, s in segs]
+    hits = [n for n, c in per if c]
+    chk("AC3", "V07", "样例输出全文不含 @所有人（21 段逐条扫描）", hits == [],
+        "逐条=%s 命中段=%s" % (" ".join("%s=%d" % (n, c) for n, c in per), hits or "无"))
     # 禁止类必须有反证：构造含该词的文本，同一检查器必须命中
     probe = "欢迎参加本次活动，@所有人 请准时到场。"
     chk("AC3", "V08", "反证：构造含 @所有人 的文本必须被同一检查器命中",
