@@ -1,0 +1,20 @@
+# 字数与口径上限 —— 唯一定义处。检查器与测试都从这里读，不要在代码里另写一份。
+tiers:
+  short: 60
+  medium: 150
+  long: 300
+reminders: 80
+banned_phrases:
+  - "@所有人"
+quota_phrases:
+  - "仅剩"
+  - "最后"
+  - "名额紧张"
+  - "名额有限"
+required_vars:
+  - activity_name
+  - start_time
+  - location
+  - signup_link
+  - fee_text
+  - seats_left

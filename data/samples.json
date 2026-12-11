@@ -1,0 +1,29 @@
+[
+ {
+  "id": "S1",
+  "activity_name": "会员资源对接日",
+  "start_time": "2026-12-18 14:00",
+  "location": "A座3层共享厅",
+  "signup_link": "https://example.invalid/signup/s1",
+  "fee_text": "会员免费，非会员 199 元/位",
+  "seats_left": 8
+ },
+ {
+  "id": "S2",
+  "activity_name": "年终产业趋势闭门会",
+  "start_time": "2026-12-22 19:00",
+  "location": "B座12层路演厅",
+  "signup_link": "https://example.invalid/signup/s2",
+  "fee_text": "统一定价 299 元/位",
+  "seats_left": null
+ },
+ {
+  "id": "S3",
+  "activity_name": "新春会员答谢沙龙",
+  "start_time": "2027-01-09 15:30",
+  "location": "C座1层咖啡区",
+  "signup_link": "https://example.invalid/signup/s3",
+  "fee_text": "会员免费",
+  "seats_left": 0
+ }
+]

@@ -1,0 +1,8 @@
+{
+ "pid": 2439,
+ "name": "S5-OPS-020",
+ "sums_skip_prefix": [
+  "report/"
+ ],
+ "note": "report/ 下日志进 zip 供人看，不进 SHA256SUMS：每次复核都会覆写。"
+}
